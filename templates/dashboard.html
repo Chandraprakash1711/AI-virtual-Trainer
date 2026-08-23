@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- ANIMATED DASHBOARD THEME --- */
+    
+    body {
+        background-color: #f0f2f5 !important;
+        color: #1a1a1a !important;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* 1. Animations */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-enter {
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0; /* Hidden initially */
+    }
+
+    /* Stagger delays */
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    /* 2. Cards */
+    .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.8);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        padding: 25px;
+        height: 100%;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        border-color: #4318FF;
+    }
+
+    /* 3. Hero Section */
+    .hero-banner {
+        background: linear-gradient(120deg, #4318FF 0%, #7B61FF 100%);
+        color: white;
+        border-radius: 24px;
+        padding: 40px;
+        position: relative;
+        box-shadow: 0 20px 40px rgba(67, 24, 255, 0.25);
+        overflow: hidden;
+    }
+
+    /* Abstract decoration */
+    .hero-banner::before {
+        content: ''; position: absolute; top: -50px; right: -50px;
+        width: 200px; height: 200px;
+        background: rgba(255,255,255,0.1); border-radius: 50%;
+    }
+    .hero-banner::after {
+        content: ''; position: absolute; bottom: -30px; right: 80px;
+        width: 100px; height: 100px;
+        background: rgba(255,255,255,0.15); border-radius: 50%;
+    }
+
+    /* 4. Stats & Typography */
+    .stat-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #8f9bba; font-weight: 700; }
+    .stat-value { font-size: 2rem; font-weight: 800; color: #2b3674; margin-bottom: 5px; }
+    
+    .icon-circle {
+        width: 50px; height: 50px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem; transition: transform 0.3s;
+    }
+    .dashboard-card:hover .icon-circle { transform: scale(1.1) rotate(5deg); }
+
+    /* 5. Action Cards (Interactive) */
+    .action-card {
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        background: #ffffff;
+        text-decoration: none;
+        color: inherit;
+        border: 2px solid transparent;
+    }
+    
+    .action-card:hover {
+        background: #f8faff;
+        border-color: #4318FF;
+    }
+
+    .btn-glow {
+        box-shadow: 0 0 0 0 rgba(67, 24, 255, 0.7);
+        animation: pulse-blue 2s infinite;
+    }
+
+    @keyframes pulse-blue {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(67, 24, 255, 0.4); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(67, 24, 255, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(67, 24, 255, 0); }
+    }
+
+    /* BMI Bar */
+    .bmi-bar-bg { height: 10px; background: #E9EDF7; border-radius: 20px; position: relative; margin-top: 15px; }
+    .bmi-bar-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #00C9A7, #FFC75F, #FF5E62); }
+    .bmi-pin {
+        position: absolute; top: -8px; width: 4px; height: 26px;
+        background: #2b3674; border: 2px solid white; border-radius: 4px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: left 1s ease;
+    }
+
+</style>
+
+<div class="row mb-5 animate-enter">
+    <div class="col-12">
+        <div class="hero-banner d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="text-white-50 text-uppercase fw-bold mb-2">Overview</h5>
+                <h1 class="display-5 fw-bold mb-2"><span id="greeting">Hello</span>, {{ user.name }}! 👋</h1>
+                <p class="mb-0 fs-5" style="opacity: 0.9;">
+                    Goal: <strong class="text-white border-bottom border-2">{{ user.goal }}</strong> 
+                    <span class="mx-2">|</span> 
+                    Weight: <strong>{{ user.weight }} kg</strong>
+                </p>
+            </div>
+            <div class="d-none d-md-block text-end">
+                <div class="bg-white bg-opacity-20 backdrop-blur rounded-4 p-3 text-center text-white">
+                    <h2 class="fw-bold mb-0" id="current-day">--</h2>
+                    <small class="text-uppercase ls-1" id="current-date">-- -- ----</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5 animate-enter delay-1">
+    
+    <div class="col-md-4">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="stat-label">Health Score</span>
+                    <div class="stat-value">{{ bmi }}</div>
+                    
+                    {% set marker = ((bmi - 15) / 25) * 100 %}
+                    {% if marker > 98 %} {% set marker = 98 %} {% elif marker < 2 %} {% set marker = 2 %} {% endif %}
+                    
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        {% if bmi < 18.5 %} <span class="badge bg-warning text-dark">Underweight</span>
+                        {% elif bmi < 25 %} <span class="badge bg-success">Healthy</span>
+                        {% elif bmi < 30 %} <span class="badge bg-warning text-dark">Overweight</span>
+                        {% else %} <span class="badge bg-danger">Obese</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="icon-circle" style="background: #F4F7FE; color: #4318FF;">
+                    <i class="fas fa-activity"></i>
+                </div>
+            </div>
+            
+            <div class="bmi-bar-bg">
+                <div class="bmi-bar-fill" style="width: 100%;"></div>
+                <div class="bmi-pin" style="left: {{ marker }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="stat-label">Target Burn</span>
+                    <div class="stat-value">{{ bmr }} <span class="fs-6 text-muted fw-normal">kcal</span></div>
+                    <small class="text-muted">Daily goal based on <strong>{{ user.activity_level }}</strong></small>
+                </div>
+                <div class="icon-circle" style="background: #FFF5F0; color: #FF9066;">
+                    <i class="fas fa-fire"></i>
+                </div>
+            </div>
+            <div class="progress mt-3" style="height: 6px;">
+                <div class="progress-bar bg-warning" role="progressbar" style="width: 10%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dashboard-card d-flex flex-column justify-content-center">
+            <div class="d-flex align-items-center mb-3">
+                <div class="icon-circle me-3" style="background: #EDFDF8; color: #05CD99; width: 40px; height: 40px; font-size: 1rem;">
+                    <i class="fas fa-ruler-vertical"></i>
+                </div>
+                <div>
+                    <span class="stat-label d-block" style="font-size: 0.7rem;">HEIGHT</span>
+                    <span class="fw-bold fs-5 text-dark">{{ user.height }} cm</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="icon-circle me-3" style="background: #F2F0FF; color: #7B61FF; width: 40px; height: 40px; font-size: 1rem;">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <div>
+                    <span class="stat-label d-block" style="font-size: 0.7rem;">FOCUS</span>
+                    <span class="fw-bold fs-5 text-dark text-capitalize">{{ user.goal }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5 animate-enter delay-2">
+    
+    <div class="col-lg-4">
+        <div class="row g-3 h-100">
+            <div class="col-12">
+                <a href="{{ url_for('workout_menu') }}" class="dashboard-card action-card flex-row p-4 align-items-center text-start">
+                    <div class="icon-circle me-3" style="background: #4318FF; color: white; width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-1 text-dark">Start Workout</h4>
+                        <p class="text-muted small mb-0">AI Camera Tracking</p>
+                    </div>
+                    <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                </a>
+            </div>
+            
+            <div class="col-12">
+                <a href="{{ url_for('diet') }}" class="dashboard-card action-card flex-row p-4 align-items-center text-start">
+                    <div class="icon-circle me-3" style="background: #FF9066; color: white; width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="fas fa-carrot"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-1 text-dark">Diet Plan</h4>
+                        <p class="text-muted small mb-0">Indian Menu Recommendations</p>
+                    </div>
+                    <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark mb-0">Workout Analytics</h5>
+                <span class="badge bg-light text-secondary border">Total Reps</span>
+            </div>
+            <div style="height: 220px; width: 100%;">
+                <canvas id="workoutChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-12">
+    <a href="{{ url_for('daily_plan') }}" class="dashboard-card action-card flex-row p-4 align-items-center text-start">
+        <div class="icon-circle me-3" style="background: #F4F7FE; color: #4318FF; width: 60px; height: 60px; font-size: 1.5rem;">
+            <i class="fas fa-calendar-day"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">Today's AI Plan</h4>
+            <p class="text-muted small mb-0">View your daily recommended routine</p>
+        </div>
+        <i class="fas fa-chevron-right ms-auto text-muted"></i>
+    </a>
+</div>
+
+<div class="row animate-enter delay-3">
+    <div class="col-12">
+        <h5 class="text-dark fw-bold mb-3 ms-2">Recent Activity</h5>
+        <div class="dashboard-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="p-4 text-muted small fw-bold border-0">EXERCISE</th>
+                            <th class="p-4 text-muted small fw-bold border-0">REPS</th>
+                            <th class="p-4 text-muted small fw-bold border-0">BURNED</th>
+                            <th class="p-4 text-muted small fw-bold border-0">DATE</th>
+                            <th class="p-4 text-muted small fw-bold border-0 text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent_workouts %}
+                            {% for workout in recent_workouts %}
+                            <tr>
+                                <td class="p-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-circle me-3" style="width: 35px; height: 35px; font-size: 0.9rem; background: #F4F7FE; color: #4318FF;">
+                                            <i class="fas fa-running"></i>
+                                        </div>
+                                        <span class="fw-bold text-dark">{{ workout.exercise_name }}</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 fw-bold text-dark">{{ workout.reps }}</td>
+                                <td class="p-4 fw-bold text-danger">
+                                    <i class="fas fa-fire me-1 small"></i> {{ workout.calories }} kcal
+                                </td>
+                                <td class="p-4 text-secondary">{{ workout.date.strftime('%d %b, %H:%M') }}</td>
+                                <td class="p-4 text-end">
+                                    <a href="{{ url_for('delete_workout', id=workout.id) }}" class="btn btn-sm btn-light text-danger rounded-circle" onclick="return confirm('Delete this record?')">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="5" class="p-5 text-center text-muted">No workouts yet. Start your journey today!</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 1. Dynamic Greeting & Date
+    function updateTime() {
+        const now = new Date();
+        const hour = now.getHours();
+        const greetingEl = document.getElementById('greeting');
+        
+        let greeting = "Hello";
+        if (hour < 12) greeting = "Good Morning";
+        else if (hour < 18) greeting = "Good Afternoon";
+        else greeting = "Good Evening";
+        
+        greetingEl.innerText = greeting;
+
+        // Date
+        const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('current-date').innerText = now.toLocaleDateString('en-US', options);
+        document.getElementById('current-day').innerText = now.toLocaleDateString('en-US', { weekday: 'short' });
+    }
+    updateTime();
+
+    // 2. Chart.js Logic
+    const ctx = document.getElementById('workoutChart').getContext('2d');
+    const labels = {{ ex_names | tojson }};
+    const dataValues = {{ ex_values | tojson }};
+
+    if (labels.length === 0) {
+        labels.push("No Data");
+        dataValues.push(1); // Dummy data for visual
+    }
+
+    new Chart(ctx, {
+        type: 'bar', // Changed to Bar for better professional look
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Total Reps',
+                data: dataValues,
+                backgroundColor: '#4318FF',
+                borderRadius: 8,
+                barThickness: 30
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

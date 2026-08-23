@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body { background-color: #f0f2f5 !important; }
+    
+    /* Dynamic Header Styling */
+    .plan-header {
+        background: linear-gradient(120deg, #4318FF 0%, #7B61FF 100%);
+        border-radius: 24px;
+        padding: 40px;
+        color: white;
+        box-shadow: 0 20px 40px rgba(67, 24, 255, 0.25);
+        margin-bottom: 30px;
+    }
+    
+    /* Interactive Cards */
+    .plan-card {
+        background: white;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        transition: all 0.3s ease;
+    }
+    .plan-card:hover { 
+        transform: translateY(-5px); 
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08); 
+        border-color: #4318FF; 
+    }
+    
+    .ex-img { 
+        width: 140px; 
+        height: 140px; 
+        object-fit: cover; 
+        border-radius: 15px; 
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="plan-header d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <span class="badge bg-white text-primary fw-bold mb-3 px-3 py-2">Target: {{ goal }}</span>
+            <h1 class="display-5 fw-bold mb-2">It's {{ today }}! 📅</h1>
+            <p class="mb-0 fs-5" style="opacity: 0.9;">Your AI-curated schedule is ready.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm">
+                <i class="fas fa-arrow-left me-2"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% if not is_rest_day %}
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                
+                {% for ex in exercises %}
+                <div class="plan-card mb-4 p-4 d-flex align-items-center flex-column flex-md-row">
+                    
+                    <img src="{{ ex.img }}" class="ex-img mb-3 mb-md-0 me-md-4" alt="{{ ex.title }}">
+                    
+                    <div class="flex-grow-1 text-center text-md-start mb-3 mb-md-0">
+                        <h3 class="fw-bold text-dark mb-1">{{ ex.title }}</h3>
+                        <p class="text-secondary mb-0">{{ ex.desc }}</p>
+                    </div>
+
+                    <div class="ms-md-auto text-center">
+                        <span class="badge bg-light text-secondary border mb-2 d-block px-3 py-2">
+                            <i class="fas fa-robot text-primary me-1"></i> AI Tracking
+                        </span>
+                        <a href="{{ url_for('workout', type_id=ex.id) }}" class="btn btn-primary rounded-pill px-5 py-3 fw-bold w-100" style="background: #4318FF;">
+                            Start <i class="fas fa-play ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+                
+            </div>
+        </div>
+        
+    {% else %}
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8">
+                <div class="bg-white rounded-4 p-5 text-center shadow-sm">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-4" style="background: #E6FFFA; color: #00C9A7; width: 120px; height: 120px; font-size: 3.5rem;">
+                        <i class="fas fa-bed"></i>
+                    </div>
+                    <h2 class="fw-heavy text-dark mb-3">Rest & Recovery</h2>
+                    <p class="text-muted fs-5 mb-4">Muscles grow when you rest, not when you work out. Take the day off, stay hydrated, and let your body heal.</p>
+                    <a href="{{ url_for('diet') }}" class="btn btn-outline-primary rounded-pill px-5 py-3 fw-bold border-2">
+                        <i class="fas fa-utensils me-2"></i> Check Today's Diet
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

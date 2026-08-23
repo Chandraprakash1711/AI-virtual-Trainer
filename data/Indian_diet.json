@@ -1,0 +1,19 @@
+{
+  "breakfast": [
+    {"name": "Poha with Peanuts", "cal": 250, "prot": 5, "type": "Veg", "img": "https://images.unsplash.com/photo-1595859703065-225997860188?q=80&w=200"},
+    {"name": "Masala Omelette (2 eggs)", "cal": 300, "prot": 14, "type": "Non-Veg", "img": "https://images.unsplash.com/photo-1510693206972-df098062cb71?q=80&w=200"},
+    {"name": "Oats Upma", "cal": 220, "prot": 8, "type": "Veg", "img": "https://images.unsplash.com/photo-1640101569428-118e6922fb6e?q=80&w=200"}
+  ],
+  "lunch": [
+    {"name": "Dal Tadka + 2 Rotis", "cal": 450, "prot": 15, "type": "Veg", "img": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=200"},
+    {"name": "Chicken Curry + Rice", "cal": 550, "prot": 25, "type": "Non-Veg", "img": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=200"}
+  ],
+  "dinner": [
+    {"name": "Paneer Salad", "cal": 250, "prot": 12, "type": "Veg", "img": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=200"},
+    {"name": "Moong Dal Khichdi", "cal": 300, "prot": 10, "type": "Veg", "img": "https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=200"}
+  ],
+  "snack": [
+    {"name": "Green Tea + Roasted Chana", "cal": 150, "prot": 6, "type": "Veg", "img": "https://plus.unsplash.com/premium_photo-1694697966779-798c617b802a?q=80&w=200"},
+    {"name": "Fruit Bowl", "cal": 120, "prot": 2, "type": "Veg", "img": "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?q=80&w=200"}
+  ]
+}

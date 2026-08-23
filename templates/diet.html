@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- PROFESSIONAL DIET UI --- */
+    
+    /* Match Dashboard Background */
+    body {
+        background-color: #f4f7fe !important;
+        color: #2b3674 !important;
+    }
+
+    /* 1. Header Section */
+    .diet-header {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0px 18px 40px rgba(112, 144, 176, 0.12);
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* 2. Macro Summary Boxes */
+    .macro-card {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 15px;
+        text-align: center;
+        border: 1px solid #e9ecef;
+    }
+
+    .macro-value { font-size: 1.5rem; font-weight: 800; margin-bottom: 0; }
+    .macro-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #a3aed0; }
+
+    /* 3. Meal Cards */
+    .meal-card {
+        background: white;
+        border-radius: 24px;
+        border: none;
+        overflow: hidden;
+        box-shadow: 0px 10px 20px rgba(112, 144, 176, 0.1);
+        transition: transform 0.3s ease;
+        height: 100%;
+    }
+
+    .meal-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0px 20px 40px rgba(112, 144, 176, 0.2);
+    }
+
+    .meal-img-container {
+        height: 200px;
+        position: relative;
+    }
+
+    .meal-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Badges overlay on image */
+    .meal-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        text-transform: uppercase;
+    }
+
+    .veg-icon { color: #05CD99; }
+    .nonveg-icon { color: #E31A1A; }
+
+    /* Card Body */
+    .meal-body { padding: 25px; }
+
+    .meal-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #2b3674;
+        margin-bottom: 15px;
+        line-height: 1.4;
+    }
+
+    .meal-stats {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+        font-size: 0.9rem;
+        color: #707eae;
+        font-weight: 600;
+    }
+
+    /* Print Logic */
+    @media print {
+        .navbar, .btn-actions { display: none !important; }
+        body { background-color: white !important; }
+        .diet-header, .meal-card { box-shadow: none !important; border: 1px solid #ccc; }
+    }
+</style>
+
+<div class="diet-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h5 class="text-secondary text-uppercase ls-1 fw-bold mb-1">Daily Nutrition</h5>
+            <h1 class="fw-heavy text-primary-dark">Your Smart Diet Plan 🥗</h1>
+        </div>
+        <div class="btn-actions d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-light border text-secondary fw-bold">
+                <i class="fas fa-file-pdf me-2"></i> Download PDF
+            </button>
+            <a href="{{ url_for('diet') }}" class="btn btn-primary fw-bold" style="background: #4318FF;">
+                <i class="fas fa-magic me-2"></i> Regenerate Menu
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-3">
+            <div class="macro-card">
+                <span class="macro-label">Total Calories</span>
+                <div class="macro-value text-dark">{{ plan.totals.cal }} / {{ target_cal }}</div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-dark" style="width: {{ (plan.totals.cal / target_cal * 100)|int }}%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="macro-card">
+                <span class="macro-label">Protein</span>
+                <div class="macro-value" style="color: #4318FF;">{{ plan.totals.prot }}g</div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar" style="width: 100%; background: #4318FF;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="macro-card">
+                <span class="macro-label">Carbs</span>
+                <div class="macro-value" style="color: #FFB547;">{{ plan.totals.carbs }}g</div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar" style="width: 100%; background: #FFB547;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="macro-card">
+                <span class="macro-label">Healthy Fats</span>
+                <div class="macro-value" style="color: #EE5D50;">{{ plan.totals.fats }}g</div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar" style="width: 100%; background: #EE5D50;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 pb-5">
+    
+    {% for type in ['breakfast', 'lunch', 'snack', 'dinner'] %}
+    <div class="col-lg-3 col-md-6">
+        <div class="meal-card">
+            
+            <div class="meal-img-container">
+                <img src="{{ plan[type].img }}" class="meal-img" alt="{{ plan[type].name }}">
+                
+                <div class="meal-badge" style="top: 15px; left: 15px;">
+                    <span class="text-secondary fw-bold">{{ type }}</span>
+                </div>
+
+                <div class="meal-badge" style="top: 15px; right: 15px; left: auto;">
+                    {% if plan[type].type == 'Veg' %}
+                        <i class="fas fa-leaf veg-icon"></i> <span style="color: #05CD99;">VEG</span>
+                    {% else %}
+                        <i class="fas fa-drumstick-bite nonveg-icon"></i> <span style="color: #E31A1A;">NON-VEG</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="meal-body">
+                <h5 class="meal-title">{{ plan[type].name }}</h5>
+                
+                <div class="meal-stats">
+                    <span><i class="fas fa-fire me-1 text-secondary-muted"></i> {{ plan[type].cal }} kcal</span>
+                    <span><i class="fas fa-dna me-1 text-secondary-muted"></i> {{ plan[type].prot }}g Prot</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

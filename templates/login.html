@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- MODERN SPLIT SCREEN LOGIN --- */
+    
+    /* Remove default container padding from base.html for full screen look */
+    .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    body {
+        background-color: #ffffff;
+        overflow-x: hidden;
+    }
+
+    .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        width: 100%;
+    }
+
+    /* LEFT SIDE: IMAGE & BRANDING */
+    .login-left {
+        flex: 1;
+        background: linear-gradient(rgba(43, 54, 116, 0.7), rgba(67, 24, 255, 0.7)),
+                    url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1920&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px;
+        color: white;
+        position: relative;
+    }
+
+    .brand-text {
+        font-weight: 800;
+        font-size: 3rem;
+        letter-spacing: -1px;
+        margin-bottom: 20px;
+    }
+
+    .quote-box {
+        border-left: 4px solid #00ff9d;
+        padding-left: 20px;
+        margin-top: auto;
+    }
+
+    /* RIGHT SIDE: FORM */
+    .login-right {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4f7fe;
+        padding: 40px;
+    }
+
+    .login-card {
+        background: white;
+        padding: 50px;
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(112, 144, 176, 0.12);
+        width: 100%;
+        max-width: 450px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* INPUT STYLING */
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #2b3674;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .modern-input {
+        width: 100%;
+        padding: 15px 20px;
+        padding-left: 45px; /* Space for icon */
+        border: 1px solid #e0e5f2;
+        border-radius: 16px;
+        font-size: 0.95rem;
+        color: #2b3674;
+        transition: all 0.3s;
+        background: #fcfdfe;
+    }
+
+    .modern-input:focus {
+        border-color: #4318FF;
+        box-shadow: 0 0 0 4px rgba(67, 24, 255, 0.1);
+        outline: none;
+        background: white;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 18px;
+        top: 42px; /* Adjust based on label height */
+        color: #a3aed0;
+        transition: color 0.3s;
+    }
+
+    .modern-input:focus + .input-icon,
+    .modern-input:focus ~ .input-icon {
+        color: #4318FF;
+    }
+
+    /* BUTTONS */
+    .btn-login {
+        width: 100%;
+        padding: 15px;
+        background: #4318FF;
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-login:hover {
+        background: #3311db;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(67, 24, 255, 0.2);
+    }
+
+    /* LINKS */
+    .auth-link {
+        color: #4318FF;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+    .auth-link:hover { color: #2b3674; }
+
+    /* Flash Messages inside card */
+    .alert {
+        border-radius: 12px;
+        font-size: 0.9rem;
+        border: none;
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 991px) {
+        .login-left { display: none; }
+        .login-right { background: white; }
+        .login-card { box-shadow: none; padding: 20px; }
+    }
+</style>
+
+<div class="login-wrapper">
+    
+    <div class="login-left">
+        <div>
+            <h1 class="brand-text">FIT<span style="color: #00ff9d;">AI</span></h1>
+            <h3>Your Personal AI Trainer</h3>
+            <p class="opacity-75" style="max-width: 400px;">
+                Experience the next generation of fitness. Computer vision analysis, personalized diet plans, and real-time form correction.
+            </p>
+        </div>
+        <div class="quote-box">
+            <h5 class="fst-italic">"The only bad workout is the one that didn't happen."</h5>
+        </div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-card">
+            
+            <div class="mb-5">
+                <h2 class="fw-bold text-dark mb-1">Welcome Back! 👋</h2>
+                <p class="text-muted">Enter your credentials to access your account.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-danger d-flex align-items-center mb-4">
+                        <i class="fas fa-exclamation-circle me-2"></i> {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="modern-input" placeholder="mail@simmmple.com" required>
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="modern-input" placeholder="Min. 8 characters" required>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="keepLogged">
+                        <label class="form-check-label small text-muted" for="keepLogged">Keep me logged in</label>
+                    </div>
+                    <a href="#" class="small auth-link">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-login">Sign In</button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <p class="text-muted small">
+                    Not registered yet? 
+                    <a href="{{ url_for('signup') }}" class="auth-link">Create an Account</a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- LAYOUT & CONTAINER --- */
+    .hud-wrapper {
+        background-color: #0b0c10;
+        border-radius: 15px;
+        overflow: hidden;
+        border: 1px solid #1f2833;
+        box-shadow: 0 0 30px rgba(102, 252, 241, 0.1);
+        min-height: 80vh;
+    }
+
+    /* --- VIDEO SECTION --- */
+    .video-container {
+        position: relative;
+        background: black;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .video-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Live Indicator */
+    .live-badge {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: rgba(0, 0, 0, 0.7);
+        border: 1px solid #ff3b30;
+        color: #ff3b30;
+        padding: 5px 12px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .blink { animation: blinker 1.5s linear infinite; width: 8px; height: 8px; background: #ff3b30; border-radius: 50%; }
+    @keyframes blinker { 50% { opacity: 0; } }
+
+    /* --- STATS PANEL (Right Side) --- */
+    .stats-panel {
+        background: #1f2833;
+        color: #c5c6c7;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-left: 2px solid #45a29e;
+    }
+
+    /* Big Counter Design */
+    .counter-box {
+        background: #0b0c10;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid #45a29e;
+        box-shadow: inset 0 0 20px rgba(69, 162, 158, 0.1);
+        position: relative;
+    }
+
+    .rep-number {
+        font-size: 6rem;
+        font-weight: 800;
+        color: #66fcf1;
+        line-height: 1;
+        margin: 10px 0;
+        text-shadow: 0 0 15px rgba(102, 252, 241, 0.5);
+    }
+
+    .rep-label {
+        color: #45a29e;
+        letter-spacing: 2px;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+    }
+
+    /* Feedback Zone */
+    .feedback-box {
+        background: rgba(69, 162, 158, 0.1);
+        border-left: 4px solid #66fcf1;
+        padding: 15px;
+        margin-top: 20px;
+    }
+    .feedback-text {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #fff;
+    }
+
+    /* HTML Progress Bar */
+    .progress-container {
+        height: 10px;
+        background: #0b0c10;
+        border-radius: 5px;
+        margin-top: 20px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #45a29e, #66fcf1);
+        width: 0%;
+        transition: width 0.1s linear;
+    }
+
+    /* Action Buttons */
+    .btn-end {
+        background: #ff3b30;
+        color: white;
+        font-weight: bold;
+        width: 100%;
+        padding: 15px;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-end:hover { background: #d32f2f; letter-spacing: 1px; }
+
+</style>
+
+<div class="row g-0 hud-wrapper">
+    
+    <div class="col-lg-8 video-container">
+        <div class="live-badge"><div class="blink"></div> LIVE ANALYTICS</div>
+        <img src="{{ url_for('video_feed', type_id=type_id) }}" class="video-feed">
+    </div>
+
+    <div class="col-lg-4 stats-panel p-4">
+        
+        <div>
+            <h6 class="text-uppercase text-muted ls-1">Active Session</h6>
+            <h2 class="fw-bold text-white mb-4">{{ info.title }}</h2>
+            
+            <div class="counter-box">
+                <div class="rep-label">TOTAL REPS</div>
+                <div class="rep-number" id="rep-display">0</div>
+            </div>
+
+            <div class="feedback-box">
+                <small class="text-muted d-block mb-1">AI FEEDBACK</small>
+                <div class="feedback-text" id="feedback-display">Calibrating...</div>
+                
+                <div class="progress-container">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto">
+            <div class="alert alert-dark border-secondary d-flex align-items-center small text-muted">
+                <i class="fas fa-info-circle me-3 fs-4 text-info"></i>
+                <div>{{ info.desc }}</div>
+            </div>
+
+            <a href="{{ url_for('save_workout') }}" class="btn btn-end text-uppercase rounded-3">
+                <i class="fas fa-stop-circle me-2"></i> End Session & Save
+            </a>
+            
+            <a href="{{ url_for('workout_menu') }}" class="btn btn-outline-secondary w-100 mt-2 border-0">
+                Cancel
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Runs every 500 milliseconds (0.5 seconds)
+    setInterval(() => {
+        fetch('/get_status')
+            .then(response => response.json())
+            .then(data => {
+                // 1. Update Rep Count
+                document.getElementById('rep-display').innerText = data.reps;
+                
+                // 2. Update Feedback Text
+                const feedbackEl = document.getElementById('feedback-display');
+                feedbackEl.innerText = data.feedback;
+                
+                // Color change based on feedback
+                if(data.feedback.includes("GOOD") || data.feedback.includes("Perfect")) {
+                    feedbackEl.style.color = "#66fcf1"; // Green/Cyan
+                } else {
+                    feedbackEl.style.color = "#ffffff"; // White
+                }
+
+                // 3. Update Progress Bar Width
+                document.getElementById('progress-bar').style.width = data.progress + "%";
+            })
+            .catch(error => console.error('Error fetching stats:', error));
+    }, 500); 
+</script>
+
+{% endblock %}

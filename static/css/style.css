@@ -1,0 +1,6 @@
+body { background-color: #121212; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; }
+.text-neon { color: #00ff9d; text-shadow: 0 0 10px #00ff9d; }
+.card { background-color: #1e1e1e; border: 1px solid #333; color: white; border-radius: 12px; }
+.btn-primary { background-color: #00ff9d; border: none; color: #000; font-weight: bold; }
+.btn-primary:hover { background-color: #00cc7d; }
+.stat-card { border-left: 4px solid #00ff9d; }

@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- MODERN SIGNUP STYLES --- */
+    
+    /* Reset Container */
+    .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    body {
+        background-color: #f8f9fa;
+        overflow-x: hidden;
+    }
+
+    .signup-wrapper {
+        min-height: 100vh;
+        display: flex;
+        width: 100%;
+    }
+
+    /* LEFT SIDE: IMAGE (Fixed) */
+    .signup-left {
+        width: 40%;
+        background: linear-gradient(rgba(43, 54, 116, 0.8), rgba(67, 24, 255, 0.8)),
+                    url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px;
+        color: white;
+        position: fixed; /* Keeps image fixed while form scrolls */
+        height: 100vh;
+        top: 0;
+        left: 0;
+        z-index: 10;
+    }
+
+    /* RIGHT SIDE: SCROLLABLE FORM */
+    .signup-right {
+        width: 60%;
+        margin-left: 40%; /* Offset for fixed image */
+        display: flex;
+        justify-content: center;
+        padding: 60px 40px;
+        background: #ffffff;
+    }
+
+    .signup-card {
+        width: 100%;
+        max-width: 600px;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HEADERS */
+    .brand-text {
+        font-weight: 800;
+        font-size: 3.5rem;
+        letter-spacing: -2px;
+        line-height: 1;
+        margin-bottom: 20px;
+    }
+
+    .feature-list li {
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+    }
+    .feature-list i {
+        color: #00ff9d;
+        margin-right: 15px;
+        font-size: 1.2rem;
+    }
+
+    /* INPUTS */
+    .form-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #4a5568;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .modern-input, .modern-select {
+        width: 100%;
+        padding: 12px 20px;
+        padding-left: 45px;
+        border: 2px solid #edf2f7;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        color: #2d3748;
+        transition: all 0.3s;
+        background: #f7fafc;
+    }
+
+    .modern-select {
+        padding-left: 20px; /* Selects don't always need icons inside */
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+    }
+
+    .modern-input:focus, .modern-select:focus {
+        border-color: #4318FF;
+        background: white;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(67, 24, 255, 0.1);
+    }
+
+    .input-wrapper { position: relative; margin-bottom: 20px; }
+    
+    .input-icon {
+        position: absolute;
+        left: 16px;
+        top: 42px; /* Adjust based on label */
+        color: #a0aec0;
+        transition: color 0.3s;
+    }
+
+    .modern-input:focus + .input-icon { color: #4318FF; }
+
+    /* BUTTONS */
+    .btn-register {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #4318FF 0%, #2b3674 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 20px;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(67, 24, 255, 0.3);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 991px) {
+        .signup-left { display: none; }
+        .signup-right { width: 100%; margin-left: 0; padding: 30px 20px; }
+        .signup-card { max-width: 100%; }
+    }
+</style>
+
+<div class="signup-wrapper">
+    
+    <div class="signup-left">
+        <div>
+            <h1 class="brand-text">JOIN<br>THE SQUAD</h1>
+            <p class="mb-5 opacity-75 fs-5">Start your transformation journey with AI-powered analytics.</p>
+            
+            <ul class="list-unstyled feature-list">
+                <li><i class="fas fa-check-circle"></i> AI Form Correction</li>
+                <li><i class="fas fa-check-circle"></i> Personalized Indian Diet</li>
+                <li><i class="fas fa-check-circle"></i> Real-time Rep Counting</li>
+                <li><i class="fas fa-check-circle"></i> Progress Analytics</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="signup-right">
+        <div class="signup-card">
+            
+            <div class="mb-5">
+                <h2 class="fw-bold text-dark mb-1">Create Account</h2>
+                <p class="text-muted">Fill in your details to build your custom plan.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} mb-4 rounded-3 border-0">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('signup') }}">
+                
+                <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">Login Details</h6>
+                
+                <div class="input-wrapper">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="modern-input" placeholder="      " required>
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-wrapper">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="modern-input" placeholder="hello@example.com" required>
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-wrapper">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="modern-input" placeholder="••••••••" required>
+                            <i class="fas fa-lock input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-primary fw-bold mb-3 mt-4 border-bottom pb-2">Body Metrics</h6>
+                
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <div class="input-wrapper">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="modern-input" placeholder="24" required>
+                            <i class="fas fa-birthday-cake input-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="input-wrapper">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="modern-select" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="input-wrapper">
+                            <label class="form-label">Height (cm)</label>
+                            <input type="number" step="0.1" name="height" class="modern-input" placeholder="175" required>
+                            <i class="fas fa-ruler-vertical input-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="input-wrapper">
+                            <label class="form-label">Weight (kg)</label>
+                            <input type="number" step="0.1" name="weight" class="modern-input" placeholder="70" required>
+                            <i class="fas fa-weight input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-primary fw-bold mb-3 mt-4 border-bottom pb-2">Goals & Lifestyle</h6>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-wrapper">
+                            <label class="form-label">Primary Goal</label>
+                            <select name="goal" class="modern-select" required>
+                                <option value="Weight Loss">Weight Loss</option>
+                                <option value="Muscle Gain">Muscle Gain</option>
+                                <option value="Maintain">Maintain Weight</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-wrapper">
+                            <label class="form-label">Activity Level</label>
+                            <select name="activity" class="modern-select" required>
+                                <option value="Sedentary">Sedentary (Desk Job)</option>
+                                <option value="Lightly Active">Lightly Active</option>
+                                <option value="Moderately Active">Moderately Active</option>
+                                <option value="Very Active">Very Active</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-wrapper">
+                    <label class="form-label">Diet Preference</label>
+                    <select name="preference" class="modern-select" required>
+                        <option value="Veg">Vegetarian</option>
+                        <option value="Non-Veg">Non-Vegetarian</option>
+                        <option value="Vegan">Vegan</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-register">
+                    Generate My Plan <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+
+            </form>
+
+            <div class="mt-4 text-center">
+                <p class="text-muted">
+                    Already a member? 
+                    <a href="{{ url_for('login') }}" class="fw-bold text-primary text-decoration-none">Login here</a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

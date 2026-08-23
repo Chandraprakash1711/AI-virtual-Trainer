@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- LIGHT THEME WORKOUT MENU --- */
+    
+    /* Match Dashboard Background */
+    body {
+        background-color: #f4f7fe !important;
+        color: #2b3674 !important;
+    }
+
+    /* Hero Section */
+    .menu-header {
+        text-align: center;
+        margin-bottom: 50px;
+        padding: 40px 0;
+    }
+    
+    .menu-title {
+        font-weight: 800;
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #4318FF 0%, #868CFF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+    }
+
+    /* Card Design */
+    .workout-card {
+        background: #ffffff;
+        border: none;
+        border-radius: 24px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0px 18px 40px rgba(112, 144, 176, 0.12);
+        height: 100%;
+        position: relative;
+        text-decoration: none;
+        display: block;
+    }
+
+    .workout-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0px 30px 60px rgba(112, 144, 176, 0.25);
+    }
+
+    /* Image Styling */
+    .card-img-wrapper {
+        height: 220px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .card-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .workout-card:hover .card-img-wrapper img {
+        transform: scale(1.1);
+    }
+
+    /* Overlays */
+    .ai-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #4318FF;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        backdrop-filter: blur(5px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Content Styling */
+    .card-content {
+        padding: 25px;
+    }
+
+    .ex-title {
+        color: #2b3674;
+        font-weight: 800;
+        font-size: 1.4rem;
+        margin-bottom: 8px;
+    }
+
+    .ex-desc {
+        color: #a3aed0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    /* Button Styling */
+    .btn-start {
+        background-color: #f4f7fe;
+        color: #4318FF;
+        font-weight: 700;
+        padding: 12px;
+        border-radius: 15px;
+        text-align: center;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .workout-card:hover .btn-start {
+        background-color: #4318FF;
+        color: white;
+    }
+
+</style>
+
+<div class="container">
+    <div class="menu-header">
+        <h5 class="text-secondary text-uppercase ls-1 fw-bold">Training Modules</h5>
+        <h1 class="menu-title">Choose Your Challenge</h1>
+        <p class="text-muted" style="max-width: 600px; margin: 0 auto;">
+            Select a workout below to launch the AI computer vision trainer. 
+            Ensure you have good lighting and space to move.
+        </p>
+    </div>
+
+    <div class="row g-4 pb-5">
+        
+        {% for key, ex in exercises.items() %}
+        <div class="col-lg-4 col-md-6">
+            <a href="{{ url_for('workout', type_id=key) }}" class="workout-card">
+                
+                <div class="card-img-wrapper">
+                    <img src="{{ ex.img }}" alt="{{ ex.title }}">
+                    <div class="ai-badge">
+                        <i class="fas fa-robot"></i> AI ENABLED
+                    </div>
+                </div>
+
+                <div class="card-content">
+                    <h3 class="ex-title">{{ ex.title }}</h3>
+                    <p class="ex-desc">
+                        {{ ex.desc[:80] }}... </p>
+
+                    <div class="d-flex gap-2 mb-4">
+                        {% if key == 'bicep_curl' %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Beginner</span>
+                            <span class="badge bg-light text-secondary border">Upper Body</span>
+                        {% elif key == 'squats' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Intermediate</span>
+                            <span class="badge bg-light text-secondary border">Legs</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Advanced</span>
+                            <span class="badge bg-light text-secondary border">Full Body</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="btn-start">
+                        Start Session <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}
